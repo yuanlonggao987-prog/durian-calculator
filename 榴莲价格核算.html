@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>榴莲价格核算</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 25px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .form-section {
+            padding: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        .form-group input:focus {
+            border-color: #f5576c;
+            box-shadow: 0 0 0 3px rgba(245, 87, 108, 0.1);
+        }
+        
+        .grade-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .grade-title {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .grade-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .grade-input {
+            text-align: center;
+        }
+        
+        .grade-input label {
+            display: block;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        
+        .grade-input input {
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            color: white;
+        }
+        
+        .result-title {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .result-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .result-item .grade {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .result-item .price {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .result-item .unit {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 3px;
+        }
+        
+        .summary {
+            margin-top: 20px;
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 12px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .info-section {
+            padding: 20px 25px;
+            background: #fff;
+            border-top: 1px solid #eee;
+        }
+        
+        .info-title {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .info-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🥭 榴莲价格核算</h1>
+            <p>输入收果价格，立即得出报价</p>
+        </div>
+        
+        <div class="form-section">
+            <div class="grade-section">
+                <div class="grade-title">收果价格（泰铢）</div>
+                <div class="grade-grid">
+                    <div class="grade-input">
+                        <label>AB果</label>
+                        <input type="number" id="abPrice" placeholder="130" step="0.5">
+                    </div>
+                    <div class="grade-input">
+                        <label>C果</label>
+                        <input type="number" id="cPrice" placeholder="85" step="0.5">
+                    </div>
+                    <div class="grade-input">
+                        <label>D果</label>
+                        <input type="number" id="dPrice" placeholder="-" step="0.5">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>打包费（泰铢/箱）</label>
+                <input type="number" id="packingFee" value="15" step="0.5">
+            </div>
+            
+            <button class="calculate-btn" onclick="calculate()">
+                计算报价
+            </button>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <div class="result-title">RMB 报价（元/箱）</div>
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="grade">AB果</div>
+                    <div class="price" id="abQuote">-</div>
+                    <div class="unit">元/箱</div>
+                </div>
+                <div class="result-item">
+                    <div class="grade">C果</div>
+                    <div class="price" id="cQuote">-</div>
+                    <div class="unit">元/箱</div>
+                </div>
+                <div class="result-item">
+                    <div class="grade">D果</div>
+                    <div class="price" id="dQuote">-</div>
+                    <div class="unit">元/箱</div>
+                </div>
+            </div>
+            
+            <div class="summary">
+                <div class="summary-row">
+                    <span>一柜数量</span>
+                    <span id="boxCount">960 箱</span>
+                </div>
+                <div class="summary-row">
+                    <span>每箱净重</span>
+                    <span>18 KG</span>
+                </div>
+                <div class="summary-row">
+                    <span>每柜总重</span>
+                    <span id="totalWeight">17.28 吨</span>
+                </div>
+                <div class="summary-row">
+                    <span>AB报价合计</span>
+                    <span id="abTotal">- 元</span>
+                </div>
+                <div class="summary-row">
+                    <span>C报价合计</span>
+                    <span id="cTotal">- 元</span>
+                </div>
+                <div class="summary-row">
+                    <span>一柜总价范围</span>
+                    <span id="totalRange">- 元</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <div class="info-title">📋 规格说明</div>
+            <div class="info-text">
+                • 每箱 6 个，净重 18 公斤<br>
+                • 一柜 18 吨，约 960 箱<br>
+                • 订金 30%，关柜付尾款，含税<br>
+                • 陆运方式，送货到城市
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 公式系数：根据Excel数据分析得出
+        // 报价 = 收果价格 × 3.7913 + 206.80 (打包费折算)
+        const RATE = 3.7913;
+        const PACKING_FEE_RMB = 206.80;
+        
+        function calculate() {
+            const abPrice = parseFloat(document.getElementById('abPrice').value) || 0;
+            const cPrice = parseFloat(document.getElementById('cPrice').value) || 0;
+            const dPrice = parseFloat(document.getElementById('dPrice').value) || 0;
+            const packingFee = parseFloat(document.getElementById('packingFee').value) || 15;
+            
+            // 计算报价
+            const abQuote = abPrice > 0 ? (abPrice * RATE + PACKING_FEE_RMB) : 0;
+            const cQuote = cPrice > 0 ? (cPrice * RATE + PACKING_FEE_RMB) : 0;
+            const dQuote = dPrice > 0 ? (dPrice * RATE + PACKING_FEE_RMB) : 0;
+            
+            // 显示结果
+            document.getElementById('abQuote').textContent = abQuote > 0 ? abQuote.toFixed(2) : '-';
+            document.getElementById('cQuote').textContent = cQuote > 0 ? cQuote.toFixed(2) : '-';
+            document.getElementById('dQuote').textContent = dQuote > 0 ? dQuote.toFixed(2) : '-';
+            
+            // 计算合计
+            const BOX_COUNT = 960;
+            const BOX_WEIGHT = 18; // KG
+            const totalWeight = BOX_COUNT * BOX_WEIGHT / 1000; // 吨
+            
+            document.getElementById('boxCount').textContent = BOX_COUNT + ' 箱';
+            document.getElementById('totalWeight').textContent = totalWeight.toFixed(2) + ' 吨';
+            
+            const abTotal = abQuote * BOX_COUNT;
+            const cTotal = cQuote * BOX_COUNT;
+            
+            document.getElementById('abTotal').textContent = abTotal > 0 ? formatCurrency(abTotal) : '- 元';
+            document.getElementById('cTotal').textContent = cTotal > 0 ? formatCurrency(cTotal) : '- 元';
+            
+            // 计算总价范围
+            const prices = [abQuote, cQuote, dQuote].filter(p => p > 0);
+            if (prices.length > 0) {
+                const minTotal = Math.min(...prices) * BOX_COUNT;
+                const maxTotal = Math.max(...prices) * BOX_COUNT;
+                if (minTotal === maxTotal) {
+                    document.getElementById('totalRange').textContent = formatCurrency(minTotal);
+                } else {
+                    document.getElementById('totalRange').textContent = 
+                        formatCurrency(minTotal) + ' ~ ' + formatCurrency(maxTotal);
+                }
+            } else {
+                document.getElementById('totalRange').textContent = '- 元';
+            }
+        }
+        
+        function formatCurrency(num) {
+            return num.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' 元';
+        }
+        
+        // 初始计算
+        calculate();
+    </script>
+</body>
+</html>
